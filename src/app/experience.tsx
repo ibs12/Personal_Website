@@ -1,5 +1,5 @@
 import React from 'react';
-import Image from 'next/image';
+import Image, { StaticImageData } from 'next/image';
 
 import externLogo from "../../assets/externhq_logo.jpeg";
 import UBLogo from "../../assets/UBLogo.png";
@@ -9,7 +9,7 @@ import CitiLogo from "../../assets/citiredesign.svg"
 interface Experience {
     company: string;
     role: string;
-    logoUrl: string;
+    logoUrl: StaticImageData | string;
     period: string;
     responsibilities: JSX.Element[];
 }

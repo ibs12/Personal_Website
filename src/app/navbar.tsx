@@ -51,27 +51,6 @@ const Navbar: React.FC = () => {
     };
   }, []);
 
-  // Scroll Event Listener to highlight active section
-  useEffect(() => {
-    const handleScroll = () => {
-      const sections = document.querySelectorAll('section');
-      const scrollPos = window.scrollY + 150; // Adjust for offset
-
-      sections.forEach(section => {
-        const id = section.getAttribute('id');
-        const offsetTop = section.offsetTop;
-        const offsetHeight = section.offsetHeight;
-
-        if (scrollPos >= offsetTop && scrollPos < offsetTop + offsetHeight) {
-          setActiveSection(id || ''); // Use an empty string if `id` is null
-        }
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   useEffect(() => {
     let previousScrollY = window.scrollY;
   
@@ -79,9 +58,11 @@ const Navbar: React.FC = () => {
       const currentScrollY = window.scrollY;
   
       if (currentScrollY > previousScrollY) {
-        setIsNavVisible(false); // Hide navbar when scrolling down
+        setIsNavVisible(false);
+      } else {
+        setIsNavVisible(true);
       }
-  
+
       previousScrollY = currentScrollY;
     };
   

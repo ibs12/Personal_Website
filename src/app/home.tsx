@@ -28,10 +28,10 @@ const Home = () => {
 
       {/* Social Media Links */}
       <div id="home" className="relative flex justify-end items-center space-x-4 sm:space-x-8 pt-4 sm:pt-10 pr-4 sm:pr-16 lg:pr-32 overflow-hidden">
-        <a href="https://github.com/ibs12" className="flex items-center space-x-3 z-10 relative">
+        <a href="https://github.com/ibs12" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-3 z-10 relative">
             <FaGithub size={30} className="text-white" />
         </a>
-        <a href="https://www.linkedin.com/in/iallahbu/" className="flex items-center space-x-3 z-10 relative">
+        <a href="https://www.linkedin.com/in/iallahbu/" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-3 z-10 relative">
             <FaLinkedin size={30} className="text-white" />
         </a>
       </div>

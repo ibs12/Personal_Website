@@ -19,7 +19,7 @@ import personalDevelopmentGif from '../../assets/Personal-Development-Example-Gi
 
 import Image from 'next/image';
 import React, { useState } from 'react';
-import { FaGithub, FaTrello, FaArrowLeft, FaArrowRight, FaTimes } from "react-icons/fa";
+import { FaGithub, FaTrello, FaArrowLeft, FaArrowRight, FaTimes, FaExternalLinkAlt } from "react-icons/fa";
 
 
 // Types
@@ -34,6 +34,7 @@ interface Media {
     skills: string[];
     github: string;
     trello?: string;
+    liveUrl?: string;
     media: Media[];
   }
   
@@ -68,10 +69,23 @@ interface Media {
           ))}
         </div>
   
-        <div className="flex space-x-4">
+        <div className="flex items-center space-x-4">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center space-x-2 px-3 py-1 border border-gray-500 rounded-full text-sm text-gray-200 hover:border-gray-300 hover:text-white transition-colors"
+            >
+              <FaExternalLinkAlt size={11} />
+              <span>Live Demo</span>
+            </a>
+          )}
           {project.github && (
             <a
               href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center space-x-2 text-gray-300 hover:text-white"
             >
               <FaGithub size={20} />
@@ -90,34 +104,36 @@ interface Media {
         </div>
       </div>
   
-      <div
-        className="relative w-64 h-48 cursor-pointer rounded-lg"
-        onClick={() => onMediaClick(project.media)}
-      >
-        {project.media.slice(0, 3).map((media, index) => (
-          <div
-            key={index}
-            className={`absolute top-0 left-0 w-full h-full bg-cover bg-center transition-transform hover:scale-105 shadow-lg rounded-lg`}
-            style={{
-              backgroundImage: media.type === "image" ? `url(${media.src})` : "",
-              zIndex: project.media.length - index,
-              transform: `translateX(${index * 8}px) rotate(${index * 3}deg) scale(${
-                1 - index * 0.05
-              })`,
-            }}
-          >
-            {media.type === "video" && (
-              <video
-                src={media.src}
-                className="w-full h-full object-cover rounded-lg"
-                muted
-                autoPlay
-                loop
-              />
-            )}
-          </div>
-        ))}
-      </div>
+      {project.media.length > 0 && (
+        <div
+          className="relative w-64 h-48 cursor-pointer rounded-lg"
+          onClick={() => onMediaClick(project.media)}
+        >
+          {project.media.slice(0, 3).map((media, index) => (
+            <div
+              key={index}
+              className={`absolute top-0 left-0 w-full h-full bg-cover bg-center transition-transform hover:scale-105 shadow-lg rounded-lg`}
+              style={{
+                backgroundImage: media.type === "image" ? `url(${media.src})` : "",
+                zIndex: project.media.length - index,
+                transform: `translateX(${index * 8}px) rotate(${index * 3}deg) scale(${
+                  1 - index * 0.05
+                })`,
+              }}
+            >
+              {media.type === "video" && (
+                <video
+                  src={media.src}
+                  className="w-full h-full object-cover rounded-lg"
+                  muted
+                  autoPlay
+                  loop
+                />
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
   
@@ -207,6 +223,14 @@ interface Media {
   
     const projects: Project[] = [
 
+      {
+        title: "Financial Research Agent",
+        description: "Agentic AI system that generates institutional-grade analyst briefs using live SEC filings, pgvector RAG, and multi-tool orchestration. Six tools run in parallel via LangGraph with primary-source citations — no fabricated figures.",
+        skills: ["LangGraph", "Claude API", "pgvector", "RAG", "FastAPI", "Docker"],
+        github: "https://github.com/ibs12/multi-tool-research-agent",
+        liveUrl: "https://financial-research-agent-production-f534.up.railway.app/app",
+        media: [],
+      },
       {
         title: "Personal Development Video Analyzer",
         description: "Custom action extraction module integrating ASR transcription and NLP-based segmentation for video content analysis.",
