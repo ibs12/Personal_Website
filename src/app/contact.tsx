@@ -1,59 +1,57 @@
-import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { IoMail } from "react-icons/io5";
-import StarField from "./starField";
+import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { IoMail } from 'react-icons/io5';
+
+const socials = [
+  { href: 'https://github.com/ibs12', label: 'GitHub', Icon: FaGithub },
+  { href: 'https://www.linkedin.com/in/iallahbu/', label: 'LinkedIn', Icon: FaLinkedin },
+  { href: 'mailto:ibrahimallahb@gmail.com', label: 'Email', Icon: IoMail },
+];
 
 function Contact() {
+  return (
+    <section id="contact" className="bg-bg px-5 py-28 sm:px-8 sm:py-36">
+      <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+        <p className="mb-3 text-[13px] font-medium uppercase tracking-[0.2em] text-tertiary">
+          Get in touch
+        </p>
+        <h2 className="headline text-balance text-4xl font-semibold text-primary sm:text-6xl">
+          Let&rsquo;s build something.
+        </h2>
+        <p className="mt-5 max-w-md text-pretty text-lg leading-relaxed text-secondary">
+          Open to new opportunities and collaborations. The fastest way to reach me is by email.
+        </p>
 
+        <a
+          href="mailto:ibrahimallahb@gmail.com"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-[15px] font-medium text-white transition-all duration-200 hover:bg-accent-hover hover:-translate-y-0.5"
+        >
+          <IoMail size={18} />
+          Say hello
+        </a>
 
-    
-    return (
-        <>
-            <div id="contact" className="min-h-[50vh] flex flex-col items-center relative overflow-hidden">
-            {/* Contact Header */}
-            <div className="text-center pt-20 pb-6 relative z-10">
-                <h1 className="bg-gradient-to-r from-neutral-200 via-slate-400 to-neutral-600 bg-clip-text text-transparent text-6xl md:text-9xl font-bold">
-                Contact
-                </h1>
-                <p className="text-xl sm:text-2xl font-semibold text-gray-400 mt-4">
-                Let’s get in touch!
-                </p>
-            </div>
+        <div className="mt-10 flex items-center gap-3">
+          {socials.map(({ href, label, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target={href.startsWith('http') ? '_blank' : undefined}
+              rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              aria-label={label}
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-surface text-primary transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card"
+            >
+              <Icon size={20} />
+            </a>
+          ))}
+        </div>
+      </div>
 
-            {/* Icons */}
-            <div className="flex space-x-8 mt-10 relative z-10">
-                <a
-                href="https://github.com/ibs12"
-                className="transition-transform transform hover:scale-110"
-                target="_blank"
-                rel="noopener noreferrer"
-                >
-                <FaGithub size={50} className="text-white hover:text-gray-400 transition ease-in-out duration-300" />
-                </a>
-                <a
-                href="https://www.linkedin.com/in/iallahbu/"
-                className="transition-transform transform hover:scale-110"
-                target="_blank"
-                rel="noopener noreferrer"
-                >
-                <FaLinkedin size={50} className="text-white hover:text-gray-400 transition ease-in-out duration-300" />
-                </a>
-                <a
-                href="mailto:ibrahimallahb@gmail.com"
-                className="transition-transform transform hover:scale-110"
-                >
-                <IoMail size={50} className="text-white hover:text-gray-400 transition ease-in-out duration-300" />
-                </a>
-            </div>
-
-            {/* Starfield Background */}
-            <div className="absolute inset-0 z-0 pointer-events-none">
-                <StarField />
-            </div>
-            </div>
-
-
-        </>
-    );
+      <footer className="mx-auto mt-24 max-w-content border-t border-line pt-8 text-center">
+        <p className="text-[13px] text-tertiary">
+          © {new Date().getFullYear()} Ibrahim Allahbuksh. Built with Next.js &amp; Tailwind CSS.
+        </p>
+      </footer>
+    </section>
+  );
 }
 
 export default Contact;

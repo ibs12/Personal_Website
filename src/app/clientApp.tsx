@@ -1,62 +1,65 @@
 // ClientApp.tsx
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Navbar from './navbar';
 import Home from './home';
-// import Projects from './projects';
 import Experience from './experience';
-// import ExperienceTypeC from './experienceTypeC';
 import ProjectTypeB from './projectTypeB';
-
 import Contact from './contact';
-// import Technologies from './technologies';
-// import { useMediaQuery, useIsVisible } from './hooks';
-import { useIsVisible } from './hooks';
 
-export default function ClientApp() {
-  const ref1 = useRef<HTMLDivElement>(null);
-  const isVisible1 = useIsVisible(ref1);
+// Reveals its children once they scroll into view, then stays visible.
+function Reveal({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
 
-  // const ref2 = useRef<HTMLDivElement>(null);
-  // const isVisible2 = useIsVisible(ref2);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
 
-  const ref3 = useRef<HTMLDivElement>(null);
-  const isVisible3 = useIsVisible(ref3);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+    );
 
-  const ref4 = useRef<HTMLDivElement>(null);
-  const isVisible4 = useIsVisible(ref4);
-
-  const ref5 = useRef<HTMLDivElement>(null);
-  const isVisible5 = useIsVisible(ref5);
-
-  // const isSmallScreen = useMediaQuery('(max-width: 1024px)');
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="App">
+    <div ref={ref} className={`reveal ${visible ? 'reveal-visible' : ''} ${className}`}>
+      {children}
+    </div>
+  );
+}
 
-
-
+export default function ClientApp() {
+  return (
+    <div className="App min-h-screen bg-bg">
       <Navbar />
-      <>
-        <div ref={ref1} className={`transition-opacity ease-in duration-700 ${isVisible1 ? 'opacity-100' : 'opacity-0'}`}>
-          <Home />
-        </div>
-        {/* <div ref={ref2} className={`transition-opacity ease-in duration-700 ${isVisible2 ? 'opacity-100' : 'opacity-0'}`}>
-          <Technologies />
-        </div> */}
-        <div ref={ref3} className={`transition-opacity ease-in duration-700 ${isVisible3 ? 'opacity-100' : 'opacity-0'}`}>
+      <main>
+        <Home />
+        <Reveal>
           <ProjectTypeB />
-        </div>
-        <div ref={ref4} className={`transition-opacity ease-in duration-700 ${isVisible4 ? 'opacity-100' : 'opacity-0'}`}>
-          {/* {isSmallScreen ? <Experience /> : <ExperienceTypeC />} */}
+        </Reveal>
+        <Reveal>
           <Experience />
-        </div>
-        <div ref={ref5} className={`transition-opacity ease-in duration-700 ${isVisible5 ? 'opacity-100' : 'opacity-0'}`}>
-           
+        </Reveal>
+        <Reveal>
           <Contact />
-        </div>
-      </>
+        </Reveal>
+      </main>
     </div>
   );
 }

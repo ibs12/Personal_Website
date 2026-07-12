@@ -1,215 +1,146 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 
+const NAV_ITEMS = [
+  { id: 'about', label: 'About' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
+];
 
 const Navbar: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('about');
-  const [isNavVisible, setIsNavVisible] = useState<boolean>(true);
+  const [scrolled, setScrolled] = useState<boolean>(false);
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
 
+  // Subtle border/shadow once the page is scrolled (like apple.com).
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setIsNavVisible(false);
-      } else {
-        setIsNavVisible(true);
-      }
-    };
-
-    // Set nav visibility based on screen size on initial render
-    handleResize();
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-
-
-  // Function to determine the current active section based on scroll position
+  // Scroll-spy: highlight the section currently in the viewport band.
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = ['about', 'experience', 'projects', 'contact'];
-      const offsetY = window.scrollY;
-      const buffer = 100; // Adjust  to fine-tune when sections become "active"
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+      (el): el is HTMLElement => el !== null
+    );
 
-      const active = sections.find((section) => {
-        const sectionElement = document.getElementById(section);
-        if (sectionElement) {
-          const top = sectionElement.offsetTop;
-          const bottom = top + sectionElement.offsetHeight;
-          return offsetY + buffer >= top && offsetY + buffer < bottom;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id);
         }
-        return false;
-      });
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.25, 0.5, 1] }
+    );
 
-      if (active) {
-        setActiveSection(active);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    let previousScrollY = window.scrollY;
-  
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-  
-      if (currentScrollY > previousScrollY) {
-        setIsNavVisible(false);
-      } else {
-        setIsNavVisible(true);
-      }
-
-      previousScrollY = currentScrollY;
-    };
-  
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-  
-
-  // Function to toggle the navbar's visibility
-  const toggleNavVisibility = (): void => {
-    setIsNavVisible(!isNavVisible);
-  };
-
+  const handleNavClick = () => setMenuOpen(false);
 
   return (
-
-
-    <>
-
-      {/* Arrow for toggling navbar visibility */}
-      {!isNavVisible && (
-        <button
-          className="fixed top-1/2 left-0 p-2 bg-gray-800 text-white rounded-r-lg z-50"
-          onClick={toggleNavVisibility}
-        >
-          ➔
-        </button>
-      )}
-
-      {/* Navbar */}
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        scrolled || menuOpen ? 'border-b border-line' : 'border-b border-transparent'
+      }`}
+      style={{
+        backgroundColor: 'var(--nav-bg)',
+        backdropFilter: 'saturate(180%) blur(20px)',
+        WebkitBackdropFilter: 'saturate(180%) blur(20px)',
+      }}
+    >
       <nav
-        className={`nav fixed top-1/2 left-0 transform -translate-y-1/2 w-48 transition-transform duration-300 ${
-          isNavVisible ? 'translate-x-0' : '-translate-x-full'
-        } z-50`}
-        aria-label="In-page jump links"
+        className="mx-auto flex h-14 max-w-content items-center justify-between px-5 sm:px-8"
+        aria-label="Primary"
       >
-        <ul className="mt-16 w-max">
-          <li>
-          <a
-            className={`group flex items-center py-3 ${
-              activeSection === 'about' || activeSection === 'home' ? 'text-white group-hover:text-slate-200 group-hover:bg-slate-200 bg-black bg-opacity-40 ' : 'bg-black bg-opacity-40 '
-            }`}
-            href="#home"
-            onClick={toggleNavVisibility}
-          >
-            <span
-              className={`nav-indicator mr-4 h-px ${
-                activeSection === 'about'
-                  ? 'w-16 bg-slate-200' // Active state styles
-                  : 'w-8 bg-slate-600 group-hover:w-16 group-hover:bg-slate-200'
-              } transition-all motion-reduce:transition-none`}
-            ></span>
-            <span
-              className={`nav-text text-xs font-bold uppercase tracking-widest ${
-                activeSection === 'about'
-                  ? 'text-slate-200' // Active state text color
-                  : 'text-slate-500 group-hover:text-slate-200'
-              } group-focus-visible:text-slate-200`}
-            >
-              About
-            </span>
-          </a>
-          </li>
+        <a
+          href="#about"
+          onClick={handleNavClick}
+          className="text-[15px] font-semibold tracking-tight text-primary transition-opacity hover:opacity-70"
+        >
+          Ibrahim Allahbuksh
+        </a>
 
-          <li>
-          <a
-            className={`group flex items-center py-3 ${
-              activeSection === 'projects' ? 'text-white group-hover:text-slate-200 group-hover:bg-slate-200 bg-black bg-opacity-40 ' : 'bg-black bg-opacity-40 '
-            }`}
-            href="#projects"
-            onClick={toggleNavVisibility}
-          >
-            <span
-              className={`nav-indicator mr-4 h-px ${
-                activeSection === 'projects'
-                  ? 'w-16 bg-slate-200' // Active state styles
-                  : 'w-8 bg-slate-600 group-hover:w-16 group-hover:bg-slate-200'
-              } transition-all motion-reduce:transition-none`}
-            ></span>
-            <span
-              className={`nav-text text-xs font-bold uppercase tracking-widest ${
-                activeSection === 'projects'
-                  ? 'text-slate-200' // Active state text color
-                  : 'text-slate-500 group-hover:text-slate-200'
-              } group-focus-visible:text-slate-200`}
-            >
-              Projects
-            </span>
-          </a>
-          </li>
-          <li>
-          <a
-            className={`group flex items-center py-3 ${
-              activeSection === 'experience' ? 'text-white group-hover:text-slate-200 group-hover:bg-slate-200 bg-black bg-opacity-40 ' : 'bg-black bg-opacity-40 '
-            }`}
-            href="#experience"
-            onClick={toggleNavVisibility}
-          >
-            <span
-              className={`nav-indicator mr-4 h-px ${
-                activeSection === 'experience'
-                  ? 'w-16 bg-slate-200' // Active state styles
-                  : 'w-8 bg-slate-600 group-hover:w-16 group-hover:bg-slate-200'
-              } transition-all motion-reduce:transition-none`}
-            ></span>
-            <span
-              className={`nav-text text-xs font-bold uppercase tracking-widest ${
-                activeSection === 'experience'
-                  ? 'text-slate-200' // Active state text color
-                  : 'text-slate-500 group-hover:text-slate-200'
-              } group-focus-visible:text-slate-200`}
-            >
-              Experience
-            </span>
-          </a>
-
-          </li>
-          <li>
-          <a
-            className={`group flex items-center py-3 ${
-              activeSection === 'contact' ? 'text-white group-hover:text-slate-200 group-hover:bg-slate-200 bg-black bg-opacity-40 ' : 'bg-black bg-opacity-40 '
-            }`}
-            href="#contact"
-            onClick={toggleNavVisibility}
-          >
-            <span
-              className={`nav-indicator mr-4 h-px ${
-                activeSection === 'contact'
-                  ? 'w-16 bg-slate-200' // Active state styles
-                  : 'w-8 bg-slate-600 group-hover:w-16 group-hover:bg-slate-200'
-              } transition-all motion-reduce:transition-none`}
-            ></span>
-            <span
-              className={`nav-text text-xs font-bold uppercase tracking-widest ${
-                activeSection === 'contact'
-                  ? 'text-slate-200' // Active state text color
-                  : 'text-slate-500 group-hover:text-slate-200'
-              } group-focus-visible:text-slate-200`}
-            >
-              Contact
-            </span>
-          </a>
-
-          </li>
+        {/* Desktop links */}
+        <ul className="hidden items-center gap-1 md:flex">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.id}>
+              <a
+                href={`#${item.id}`}
+                onClick={handleNavClick}
+                className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 ${
+                  activeSection === item.id
+                    ? 'text-primary'
+                    : 'text-secondary hover:text-primary'
+                }`}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
         </ul>
+
+        {/* Mobile toggle */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="Toggle menu"
+          aria-expanded={menuOpen}
+          className="flex h-9 w-9 items-center justify-center rounded-full text-primary transition-colors hover:bg-surface-2 md:hidden"
+        >
+          <span className="relative block h-3.5 w-[18px]" aria-hidden>
+            <span
+              className={`absolute left-0 block h-px w-full bg-current transition-all duration-300 ${
+                menuOpen ? 'top-1.5 rotate-45' : 'top-0.5'
+              }`}
+            />
+            <span
+              className={`absolute left-0 top-1.5 block h-px w-full bg-current transition-opacity duration-300 ${
+                menuOpen ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
+            <span
+              className={`absolute left-0 block h-px w-full bg-current transition-all duration-300 ${
+                menuOpen ? 'top-1.5 -rotate-45' : 'top-[11px]'
+              }`}
+            />
+          </span>
+        </button>
       </nav>
-    </>
+
+      {/* Mobile menu sheet */}
+      <div
+        className={`overflow-hidden md:hidden ${
+          menuOpen ? 'max-h-72' : 'max-h-0'
+        } transition-[max-height] duration-300 ease-apple`}
+      >
+        <ul className="space-y-1 px-5 pb-5 pt-1">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.id}>
+              <a
+                href={`#${item.id}`}
+                onClick={handleNavClick}
+                className={`block rounded-xl px-4 py-3 text-[15px] font-medium transition-colors ${
+                  activeSection === item.id
+                    ? 'bg-surface-2 text-primary'
+                    : 'text-secondary hover:bg-surface-2 hover:text-primary'
+                }`}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </header>
   );
 };
 
