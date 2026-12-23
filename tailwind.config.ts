@@ -36,6 +36,8 @@ const config: Config = {
           DEFAULT: "var(--accent)",
           hover: "var(--accent-hover)",
           soft: "var(--accent-soft)",
+          solid: "var(--accent-solid)",
+          "solid-hover": "var(--accent-solid-hover)",
         },
       },
       borderColor: {

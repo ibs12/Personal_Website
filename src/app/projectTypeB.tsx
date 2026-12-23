@@ -3,9 +3,6 @@
 import insightPoster from '../../assets/InsightPoster.png';
 import hikeLogin from '../../assets/HikeLogin.png';
 import hikeGallery from '../../assets/HikeGallery.png';
-import newsMarket from '../../assets/Market.png';
-import newsSearch from '../../assets/NewsSearchResult.png';
-import newsHome from '../../assets/NewsHome.png';
 import trekPoster from '../../assets/TrekPoster.png';
 import buyTrade from '../../assets/BuyTrade.png';
 import sellTrade from '../../assets/SellTrade.png';
@@ -19,7 +16,7 @@ const RATE_PROFESSOR_VIDEO = '/media/rate-professor-stats.mp4';
 const RECOMMENDED_PROFESSORS_VIDEO = '/media/recommended-professors.mp4';
 
 import Image from 'next/image';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   FaGithub,
@@ -59,6 +56,34 @@ interface ImageGalleryProps {
   onNext: () => void;
 }
 
+// Preview clip that downloads and plays only once it is near the viewport,
+// and stays paused for visitors who prefer reduced motion.
+function LazyVideo({ src, className }: { src: string; className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || !('IntersectionObserver' in window)) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!video.src) video.src = src;
+          if (!reduced) video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [src]);
+
+  return <video ref={ref} className={className} preload="none" muted loop playsInline />;
+}
+
 const ProjectCard: React.FC<ProjectCardProps> = ({ project, onMediaClick }) => {
   const hasMedia = project.media.length > 0;
   const preview = hasMedia ? project.media[0] : null;
@@ -90,9 +115,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onMediaClick }) => {
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-accent-hover"
+              className="flex items-center gap-2 rounded-full bg-accent-solid px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-accent-solid-hover"
             >
-              <FaExternalLinkAlt size={11} />
+              <FaExternalLinkAlt size={11} aria-hidden />
               <span>Live Demo</span>
             </a>
           )}
@@ -103,7 +128,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onMediaClick }) => {
               rel="noopener noreferrer"
               className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[13px] font-medium text-secondary transition-colors hover:border-line-strong hover:text-primary"
             >
-              <FaGithub size={15} />
+              <FaGithub size={15} aria-hidden />
               <span>Code</span>
             </a>
           )}
@@ -114,29 +139,28 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onMediaClick }) => {
         <button
           type="button"
           onClick={() => onMediaClick(project.media)}
-          aria-label={`View ${project.title} gallery`}
+          aria-label={`View ${project.title} gallery, ${project.media.length} items`}
           className="relative w-full shrink-0 overflow-hidden rounded-2xl border border-line md:w-72 lg:w-80"
         >
-          <div className="aspect-[4/3] w-full">
+          <div className="relative aspect-[4/3] w-full">
             {preview.type === 'image' ? (
-              <div
-                className="h-full w-full bg-cover bg-center transition-transform duration-500 ease-apple group-hover:scale-[1.04]"
-                style={{ backgroundImage: `url(${preview.src})` }}
+              <Image
+                src={preview.src}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 320px, (min-width: 768px) 288px, 100vw"
+                className="object-cover transition-transform duration-500 ease-apple group-hover:scale-[1.04]"
               />
             ) : (
-              <video
+              <LazyVideo
                 src={preview.src}
                 className="h-full w-full object-cover transition-transform duration-500 ease-apple group-hover:scale-[1.04]"
-                muted
-                autoPlay
-                loop
-                playsInline
               />
             )}
           </div>
           {project.media.length > 1 && (
             <span className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
-              <FaRegImages size={11} />
+              <FaRegImages size={11} aria-hidden />
               {project.media.length}
             </span>
           )}
@@ -171,7 +195,10 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
 
   const overlay = (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-xl animate-fade-in"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Project media gallery"
+      className="on-accent fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-xl animate-fade-in"
       onClick={onClose}
     >
       <button
@@ -267,16 +294,9 @@ const Projects: React.FC = () => {
     );
   }, [selectedMedia]);
 
+  // The featured projects (Financial Research Agent, Lumen) live in home.tsx.
+  // Lumen's repo is ibs12/News-Analysis, so there is no separate News Analysis card.
   const projects: Project[] = [
-    {
-      title: 'Financial Research Agent',
-      description:
-        'Agentic AI system that generates institutional-grade analyst briefs using live SEC filings, pgvector RAG, and multi-tool orchestration. Six tools run in parallel via LangGraph with primary-source citations — no fabricated figures.',
-      skills: ['LangGraph', 'Claude API', 'pgvector', 'RAG', 'FastAPI', 'Docker'],
-      github: 'https://github.com/ibs12/multi-tool-research-agent',
-      liveUrl: 'https://financial-research-agent-production-f534.up.railway.app/app',
-      media: [],
-    },
     {
       title: 'Personal Development Video Analyzer',
       description:
@@ -314,21 +334,9 @@ const Projects: React.FC = () => {
       ],
     },
     {
-      title: 'News Analysis',
-      description:
-        'News analysis tool using NLP to detect biases and analyze sentiment in articles, helping users make informed decisions.',
-      skills: ['React', 'JavaScript', 'Python', 'PostgreSQL', 'Flask'],
-      github: 'https://github.com/ibs12/News-Analysis',
-      media: [
-        { type: 'image', src: newsMarket.src },
-        { type: 'image', src: newsHome.src },
-        { type: 'image', src: newsSearch.src },
-      ],
-    },
-    {
       title: 'Stock Trade Recommendation',
       description:
-        'Stock prediction app using reinforcement learning with a Deep Q-Network, achieving 12% ROI on real trades.',
+        'Stock prediction app using reinforcement learning with a Deep Q-Network.',
       skills: ['Python', 'Reinforcement Learning', 'Deep Q-Network'],
       github: 'https://github.com/ibs12/Trade-Recommendation-App',
       media: [
@@ -340,14 +348,11 @@ const Projects: React.FC = () => {
   ];
 
   return (
-    <section id="projects" className="bg-bg px-5 py-24 sm:px-8 sm:py-32">
+    <section id="earlier-work" className="bg-bg px-5 py-16 sm:px-8 sm:py-24">
       <div className="mx-auto max-w-content">
-        <div className="mb-14 text-center">
-          <p className="mb-3 text-[13px] font-medium uppercase tracking-[0.2em] text-tertiary">
-            Selected Work
-          </p>
-          <h2 className="headline text-4xl font-semibold text-primary sm:text-5xl">
-            Projects
+        <div className="mb-10 text-center">
+          <h2 className="headline text-2xl font-semibold text-primary sm:text-3xl">
+            Earlier work
           </h2>
         </div>
 
