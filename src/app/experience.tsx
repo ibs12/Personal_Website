@@ -36,7 +36,7 @@ const experiences: Employer[] = [
         responsibilities: [
           'Built and deployed an AI skill, available across Citi Treasury, that converts HTML dashboard prototypes into Tableau workbooks so users without Tableau expertise can ship dashboards.',
           'Led adoption of a new adjustments control from the ground up across 4 teams and authored the approved control procedure.',
-          'Invited to present at a Treasury teach-in (Dec 2026).',
+          'Present at internal AI forums on how business users can identify and build automation use cases.',
         ],
       },
       {
