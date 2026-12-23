@@ -18,11 +18,14 @@
 
   --text-primary: #1d1d1f;
   --text-secondary: #515154;
-  --text-tertiary: #86868b;
+  --text-tertiary: #6e6e73;
 
   --accent: #0071e3;
   --accent-hover: #0077ed;
   --accent-soft: rgba(0, 113, 227, 0.1);
+  /* Filled buttons with white text: same in light and dark so contrast holds. */
+  --accent-solid: #0071e3;
+  --accent-solid-hover: #0066cc;
 
   --nav-bg: rgba(255, 255, 255, 0.72);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
@@ -42,7 +45,7 @@
 
     --text-primary: #f5f5f7;
     --text-secondary: #a1a1a6;
-    --text-tertiary: #86868b;
+    --text-tertiary: #98989d;
 
     --accent: #2997ff;
     --accent-hover: #3aa0ff;
@@ -86,6 +89,15 @@ body {
   }
 }
 
+/* Visible keyboard focus everywhere; white on the accent-coloured bands. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.on-accent :focus-visible {
+  outline-color: #ffffff;
+}
+
 @layer base {
   ::selection {
     background: var(--accent-soft);
@@ -104,16 +116,22 @@ body {
     letter-spacing: -0.025em;
     line-height: 1.05;
   }
-  /* Soft scroll-reveal */
-  .reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity, transform;
+  /* Scroll-reveal: transform only. Content is never hidden, so it renders
+     without JS and in full-page captures. Classes are added by reveal.tsx,
+     which skips them entirely under prefers-reduced-motion. */
+  .reveal-pending {
+    transform: translateY(20px);
   }
-  .reveal-visible {
-    opacity: 1;
-    transform: translateY(0);
+  .reveal-shown {
+    transform: none;
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending,
+  .reveal-shown {
+    transform: none !important;
+    transition: none !important;
   }
 }

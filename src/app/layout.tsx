@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { SITE } from "./site";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -13,26 +14,34 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
   weight: "100 900",
   display: "swap",
+  preload: false, // not used above the fold
 });
 
+// og:image and twitter:image come from opengraph-image.tsx / twitter-image.tsx.
 export const metadata: Metadata = {
-  title: "Ibrahim Allahbuksh — Software Engineer & Data Analyst",
-  description:
-    "Software engineer and data analyst at Citi. Building AI agents, RAG systems, and full-stack products.",
-  metadataBase: new URL("https://ibrahimallahbukhsh.com/"),
-  icons: { icon: "/favicon.ico" },
+  title: SITE.title,
+  description: SITE.description,
+  metadataBase: new URL(SITE.url),
+  alternates: { canonical: "/" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   openGraph: {
-    title: "Ibrahim Allahbuksh — Software Engineer & Data Analyst",
-    description:
-      "Software engineer and data analyst at Citi. Building AI agents, RAG systems, and full-stack products.",
+    title: SITE.title,
+    description: SITE.description,
     type: "website",
-    url: "https://ibrahimallahbukhsh.com/",
+    url: "/",
+    siteName: SITE.name,
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ibrahim Allahbuksh — Software Engineer & Data Analyst",
-    description:
-      "Software engineer and data analyst at Citi. Building AI agents, RAG systems, and full-stack products.",
+    title: SITE.title,
+    description: SITE.description,
   },
 };
 
@@ -41,6 +50,16 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: SITE.name,
+  jobTitle: SITE.jobTitle,
+  worksFor: { "@type": "Organization", name: SITE.employer },
+  url: SITE.url,
+  sameAs: [SITE.github, SITE.linkedin],
 };
 
 export default function RootLayout({
@@ -52,6 +71,10 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
       </body>
     </html>
   );
